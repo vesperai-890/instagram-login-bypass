@@ -1,0 +1,34 @@
+name: Instagram Login via GitHub Runner
+
+on:
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  instagram-login:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install instagrapi
+      
+      - name: Try Instagram login
+        env:
+          INSTA_USERNAME: ${{ secrets.INSTA_USERNAME }}
+          INSTA_PASSWORD: ${{ secrets.INSTA_PASSWORD }}
+          RECOVERY_CODE: ${{ secrets.RECOVERY_CODE }}
+        run: |
+          python login.py
+      
+      - name: Upload session
+        uses: actions/upload-artifact@v4
+        with:
+          name: instagram-session
+          path: session.pkl
+          retention-days: 1
